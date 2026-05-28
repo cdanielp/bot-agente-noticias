@@ -1,0 +1,32 @@
+{
+  "compilerOptions": {
+    // Versión de JavaScript que genera el compilador (ES2022 funciona bien en Node 22)
+    "target": "ES2022",
+
+    // Sistema de módulos: CommonJS es el más compatible con el ecosistema Node
+    "module": "CommonJS",
+    "moduleResolution": "Node",
+
+    // Dónde va el código compilado y dónde está el fuente
+    "outDir": "dist",
+    "rootDir": "src",
+
+    // Modo estricto: activa todas las verificaciones de TypeScript
+    // Esto es lo que hace que TypeScript valga la pena
+    "strict": true,
+
+    // Permite usar imports estilo ES6 con módulos CommonJS (necesario para varias libs)
+    "esModuleInterop": true,
+
+    // No verifica tipos de librerías externas (acelera la compilación)
+    "skipLibCheck": true,
+
+    // Evita bugs en Windows por diferencias de mayúsculas en rutas
+    "forceConsistentCasingInFileNames": true,
+
+    // Permite importar archivos JSON directamente en TypeScript
+    "resolveJsonModule": true
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist"]
+}

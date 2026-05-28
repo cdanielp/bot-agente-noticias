@@ -1,0 +1,12 @@
+# Secretos — NUNCA subas esto a git
+.env
+
+# Dependencias instaladas localmente
+node_modules/
+
+# Código compilado
+dist/
+
+# Archivos de sistema
+.DS_Store
+*.log

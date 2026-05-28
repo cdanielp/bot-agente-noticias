@@ -1,0 +1,24 @@
+{
+  "name": "bot-agente-noticias",
+  "version": "1.0.0",
+  "description": "Bot de Telegram para análisis de noticias políticas con IA",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "dotenv": "16.4.7",
+    "gray-matter": "4.0.3",
+    "openai": "4.78.0",
+    "telegraf": "4.16.3"
+  },
+  "devDependencies": {
+    "@types/node": "22.13.4",
+    "tsx": "4.21.0",
+    "typescript": "5.7.3"
+  }
+}
