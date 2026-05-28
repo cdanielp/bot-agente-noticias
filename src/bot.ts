@@ -4,7 +4,7 @@
 
 import { Telegraf } from 'telegraf';
 import type { Skill } from './skills-loader';
-import { runBrief } from './agent';
+import { runBrief, runOposicion } from './agent';
 
 // Crea el bot con todas sus funcionalidades y lo devuelve listo para usar.
 // Recibe el mapa de skills para que los comandos puedan usarlas.
@@ -24,6 +24,7 @@ export function createBot(skills: Map<string, Skill>): Telegraf {
         `con actores, hechos verificables, sesgos e implicaciones locales.\n\n` +
         `<b>Comandos disponibles:</b>\n` +
         `/brief &lt;url&gt; — Analiza una noticia\n` +
+        `/oposicion &lt;url&gt; — Análisis desde la perspectiva opositora (PAN/PRI/MC)\n` +
         `/skills — Ver los tipos de análisis disponibles\n` +
         `/help — Ver esta ayuda\n\n` +
         `<i>Ejemplo:\n/brief https://eluniversal.com.mx/alguna-noticia</i>`
@@ -37,7 +38,8 @@ export function createBot(skills: Map<string, Skill>): Telegraf {
         `<b>/start</b> — Mensaje de bienvenida\n` +
         `<b>/help</b> — Muestra esta ayuda\n` +
         `<b>/skills</b> — Lista los análisis disponibles\n` +
-        `<b>/brief &lt;url&gt;</b> — Analiza la noticia en esa URL\n\n` +
+        `<b>/brief &lt;url&gt;</b> — Analiza la noticia en esa URL\n` +
+        `<b>/oposicion &lt;url&gt;</b> — Análisis desde la perspectiva de PAN/PRI/MC\n\n` +
         `El bot obtiene el artículo, lo envía a DeepSeek con instrucciones ` +
         `especializadas y te devuelve un brief estructurado.`
     );
@@ -102,6 +104,51 @@ export function createBot(skills: Map<string, Skill>): Telegraf {
       console.log('[bot] Resultado enviado al usuario.');
     } catch (err) {
       console.error('[bot] Error en runBrief:', err);
+      await ctx.telegram
+        .deleteMessage(ctx.chat.id, loadingMsg.message_id)
+        .catch(() => undefined);
+
+      const errorText =
+        err instanceof Error ? err.message : 'Error desconocido';
+      await ctx.replyWithHTML(`❌ <b>Error:</b> ${errorText}`);
+    }
+  });
+
+  // --------------------------------------------------------------- /oposicion
+  bot.command('oposicion', async (ctx) => {
+    const parts = ctx.message.text.trim().split(/\s+/);
+    const url = parts[1];
+
+    console.log('[bot] /oposicion recibido. Texto completo:', ctx.message.text.trim());
+
+    if (!url) {
+      console.log('[bot] /oposicion sin URL, abortando.');
+      await ctx.replyWithHTML(
+        '⚠️ Debes incluir la URL de la noticia.\n\n' +
+          '<i>Ejemplo:\n/oposicion https://eluniversal.com.mx/alguna-noticia</i>'
+      );
+      return;
+    }
+
+    console.log('[bot] URL extraída:', url);
+
+    const loadingMsg = await ctx.reply('⏳ Analizando la noticia desde la perspectiva opositora...');
+
+    console.log('[bot] Mensaje de espera enviado. Llamando a runOposicion...');
+
+    try {
+      const result = await runOposicion(url, skills);
+
+      console.log('[bot] runOposicion completado. Longitud del resultado:', result.length, 'chars. Enviando a Telegram...');
+
+      await ctx.telegram
+        .deleteMessage(ctx.chat.id, loadingMsg.message_id)
+        .catch(() => undefined);
+
+      await ctx.reply(result);
+      console.log('[bot] Resultado enviado al usuario.');
+    } catch (err) {
+      console.error('[bot] Error en runOposicion:', err);
       await ctx.telegram
         .deleteMessage(ctx.chat.id, loadingMsg.message_id)
         .catch(() => undefined);

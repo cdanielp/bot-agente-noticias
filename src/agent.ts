@@ -75,3 +75,43 @@ export async function runBrief(
 
   return analysis;
 }
+
+// Función del agente para /oposicion.
+// Mismo flujo que runBrief pero usa la skill 'oposicion'.
+export async function runOposicion(
+  url: string,
+  skills: Map<string, Skill>
+): Promise<string> {
+  console.log('[agent] runOposicion iniciado. URL recibida:', url);
+
+  if (!isValidUrl(url)) {
+    console.log('[agent] URL inválida, lanzando error.');
+    throw new Error(
+      `"${url}" no es una URL válida.\n` +
+        'Ejemplo de uso: <code>/oposicion https://eluniversal.com.mx/alguna-noticia</code>'
+    );
+  }
+  console.log('[agent] Paso 1 OK: URL válida.');
+
+  const skill = skills.get('oposicion');
+  if (!skill) {
+    console.log('[agent] Skill "oposicion" no encontrada. Skills disponibles:', [...skills.keys()]);
+    throw new Error(
+      'La skill "oposicion" no está disponible. ' +
+        'Revisa que exista el archivo skills/oposicion/SKILL.md'
+    );
+  }
+  console.log('[agent] Paso 2 OK: skill encontrada:', skill.name);
+
+  console.log('[agent] Paso 3: iniciando fetch del artículo desde r.jina.ai...');
+  const articleText = await fetchArticle(url);
+  console.log('[agent] Paso 3 OK: artículo obtenido.', articleText.length, 'chars originales.');
+  const truncated = truncateArticle(articleText);
+  console.log('[agent] Artículo tras truncar:', truncated.length, 'chars.');
+
+  console.log('[agent] Paso 4: enviando a DeepSeek...');
+  const analysis = await callLLM(skill.body, truncated);
+  console.log('[agent] Paso 4 OK: respuesta de DeepSeek recibida.', analysis.length, 'chars.');
+
+  return analysis;
+}
